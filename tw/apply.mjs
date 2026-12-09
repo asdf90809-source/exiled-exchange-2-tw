@@ -155,6 +155,13 @@ if (TW_BUILD) {
     pkg.version = `${a}.${b}.${c * 100 + n}`;
     writeJson(src("main/package.json"), pkg);
     report.push(`版本號 → ${pkg.version}`);
+    // 設定頁標題顯示版本號，方便確認是否已更新
+    const twFile = src("renderer/public/data/cmn-Hant/app_i18n.json");
+    const tw = readJson(twFile);
+    if (tw.settings?.title) {
+      tw.settings.title += `（繁中版 v${pkg.version}）`;
+      writeJson(twFile, tw);
+    }
   }
 }
 

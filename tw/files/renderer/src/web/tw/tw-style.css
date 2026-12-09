@@ -1,8 +1,8 @@
 /* 繁中版樣式微調：只在介面語言為繁中時生效 */
 
-/* 1. 中文改用繁中字型（英數字仍用遊戲字型），避免出現日文或簡中字形 */
+/* 1. 中文改用繁中字型；英數字改用遊戲字型一般版（不用小型大寫，較好讀） */
 html[lang="cmn-Hant"] .font-poe-sc {
-  font-family: FontinSmallCaps, FrizQuadrataC, "Microsoft JhengHei UI",
+  font-family: Fontin, FrizQuadrataC, "Microsoft JhengHei UI",
     "Microsoft JhengHei", "Noto Sans TC", "PingFang TC", sans-serif;
 }
 html[lang="cmn-Hant"] .font-poe {

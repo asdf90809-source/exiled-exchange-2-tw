@@ -21,5 +21,6 @@
   "tw.sum_median": "Median",
   "tw.sum_median_hint": "Median of the {0} cheapest listings",
   "tw.sum_suggest": "Suggested",
-  "tw.sum_suggest_hint": "Lowest price after skipping the 2 cheapest (common bait/mistakes); good for a quick sale"
+  "tw.sum_suggest_hint": "Lowest price after skipping the 2 cheapest (common bait/mistakes); good for a quick sale",
+  "tw.private_league_ph": "My League (PL12345)"
 }

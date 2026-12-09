@@ -195,7 +195,7 @@
     ]
   },
   {
-    "why": "樣式微調：載入繁中樣式檔、註冊通貨中文名稱",
+    "why": "樣式微調：載入繁中樣式檔、註冊通貨中文名稱與聯盟中文說明",
     "edits": [
       {
         "file": "renderer/src/web/App.vue",
@@ -205,12 +205,12 @@
       {
         "file": "renderer/src/main.ts",
         "find": "import { Host } from \"./web/background/IPC\";",
-        "replace": "import { Host } from \"./web/background/IPC\";\nimport { twCurrencyName } from \"./web/tw/currency\";"
+        "replace": "import { Host } from \"./web/background/IPC\";\nimport { twCurrencyName, twLeagueName } from \"./web/tw/currency\";"
       },
       {
         "file": "renderer/src/main.ts",
         "find": "  app.use(i18nPlugin);",
-        "replace": "  app.use(i18nPlugin);\n  app.config.globalProperties.$twCur = twCurrencyName;"
+        "replace": "  app.use(i18nPlugin);\n  app.config.globalProperties.$twCur = twCurrencyName;\n  app.config.globalProperties.$twLeague = twLeagueName;"
       }
     ]
   },
@@ -251,6 +251,21 @@
         "file": "renderer/src/web/price-check/PriceCheckWindow.vue",
         "find": "                {{ i / 10 }} div ⇒ {{ Math.round((stableOrbCost * i) / 10) }}\n                {{ xchgRateCurrency.abbrev }}",
         "replace": "                {{ i / 10 }} {{ $twCur(\"divine\") }} ⇒\n                {{ Math.round((stableOrbCost * i) / 10) }}\n                {{ $twCur(xchgRateCurrency.id) }}"
+      }
+    ]
+  },
+  {
+    "why": "設定頁：聯盟名稱補中文、私人聯盟範例文字中文化",
+    "edits": [
+      {
+        "file": "renderer/src/web/price-check/settings-price-check.vue",
+        "find": ">{{ league.text }}</ui-radio",
+        "replace": ">{{ $twLeague(league.text) }}</ui-radio"
+      },
+      {
+        "file": "renderer/src/web/price-check/settings-price-check.vue",
+        "find": "placeholder=\"My League (PL12345)\"",
+        "replace": ":placeholder=\"t('tw.private_league_ph')\""
       }
     ]
   }

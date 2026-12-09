@@ -122,5 +122,11 @@
   "show ref": "顯示英文原文",
   "show roll": "顯示數值範圍",
   "show tier": "顯示階級",
-  "show type": "顯示類型"
+  "show type": "顯示類型",
+  "price_check.extra_delay": "額外等待秒數（避免誤觸查詢次數限制）",
+  "price_check.accurate_collapsed": "收合的結果也顯示標記",
+  "price_check.remember_currency": "記住上次選的購買通貨篩選",
+  "price_check.fill_rolls": "詞綴數值範圍",
+  "settings.private_league": "或私人聯盟",
+  "tw.private_league_ph": "我的聯盟（PL12345）"
 }

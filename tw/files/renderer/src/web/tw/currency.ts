@@ -6,6 +6,7 @@ import { usePoeninja } from "@/web/background/Prices";
 declare module "vue" {
   interface ComponentCustomProperties {
     $twCur: (tag: string) => string;
+    $twLeague: (name: string) => string;
   }
 }
 
@@ -30,4 +31,13 @@ export function twToDivine(amount: number, tag: string): number | undefined {
   if (!ref) return undefined;
   const price = usePoeninja().findPriceByQuery({ ns: "ITEM", name: ref });
   return price ? amount * price.primaryValue : undefined;
+}
+
+/** 聯盟名稱補中文說明（官方代號不能改，只在後面加註） */
+export function twLeagueName(name: string): string {
+  if (AppConfig().language !== "cmn-Hant") return name;
+  if (name === "Standard") return "Standard（標準）";
+  if (name === "Hardcore") return "Hardcore（專家）";
+  if (/^(Hardcore|HC) /.test(name)) return `${name}（專家）`;
+  return name;
 }
