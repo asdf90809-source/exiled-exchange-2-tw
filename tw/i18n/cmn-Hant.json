@@ -72,5 +72,6 @@
   "tw.history_hour": " 時前",
   "tw.fresh_now": "剛查詢",
   "tw.fresh_min": " 分前",
-  "tw.refresh_hint": "結果最多快取 15 分鐘。點一下重新向交易站查詢最新價格"
+  "tw.refresh_hint": "結果最多快取 15 分鐘。點一下重新向交易站查詢最新價格",
+  "tw.rates_no_data": "目前聯盟沒有 poe.ninja 價格資料（只支援國際服熱門聯盟）"
 }

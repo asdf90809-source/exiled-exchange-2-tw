@@ -1,7 +1,6 @@
 // 查價歷史（繁中版限定）：記住最近 20 件查過的物品與最低售價
 import { shallowRef, watch } from "vue";
 import type { ParsedItem } from "@/parser";
-import type { PricingResult } from "@/web/price-check/trade/pathofexile-trade";
 
 export interface TwHistoryEntry {
   id: number;
@@ -67,26 +66,51 @@ export function twRecordCheck(item: ParsedItem) {
   }
 }
 
-export function twWatchResults(
-  item: () => ParsedItem,
-  results: () => ReadonlyArray<PricingResult | undefined>,
-) {
-  watch(results, (list) => {
+type Listing = { priceAmount: number; priceCurrency: string } | undefined;
+type BulkListing = { exchangeAmount: number; itemAmount: number } | undefined;
+const BULK_CURRENCY: Record<string, string> = {
+  xchgExalted: "exalted",
+  xchgChaos: "chaos",
+  xchgStable: "divine",
+};
+const fmt = (amount: number, currency: string) =>
+  `${Number(amount.toFixed(2))} ${CURRENCY_NAME[currency] ?? currency}`;
+
+/** 一般查價結果 → 最低 3 筆價格文字 */
+export function twFromListing(list: ReadonlyArray<Listing>): string[] {
+  return list
+    .filter((r) => r != null)
+    .slice(0, 3)
+    .map((r) => fmt(r!.priceAmount, r!.priceCurrency));
+}
+
+/** 通貨交換結果 → 最低 3 筆單價文字 */
+export function twFromBulk(
+  list: ReadonlyArray<BulkListing>,
+  selected: string,
+): string[] {
+  return list
+    .filter((r) => r != null && r.itemAmount > 0)
+    .slice(0, 3)
+    .map((r) =>
+      fmt(
+        r!.exchangeAmount / r!.itemAmount,
+        BULK_CURRENCY[selected] ?? selected,
+      ),
+    );
+}
+
+export function twWatchResults(item: () => ParsedItem, prices: () => string[]) {
+  watch(prices, (top) => {
     try {
       const rawText = item()?.rawText;
-      if (!rawText) return;
-      const top = list.filter((r): r is PricingResult => r != null).slice(0, 3);
-      if (!top.length) return;
-      const prices = top
-        .map(
-          (r) =>
-            `${r.priceAmount} ${CURRENCY_NAME[r.priceCurrency] ?? r.priceCurrency}`,
-        )
-        .join(" / ");
-      if (!twHistory.value.some((e) => e.rawText === rawText)) return;
+      if (!rawText || !top.length) return;
+      const text = top.join(" / ");
+      const entry = twHistory.value.find((e) => e.rawText === rawText);
+      if (!entry || entry.prices === text) return;
       save(
         twHistory.value.map((e) =>
-          e.rawText === rawText ? { ...e, prices } : e,
+          e.rawText === rawText ? { ...e, prices: text } : e,
         ),
       );
     } catch (e) {

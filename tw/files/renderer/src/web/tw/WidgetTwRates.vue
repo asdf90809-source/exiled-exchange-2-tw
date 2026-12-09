@@ -7,8 +7,8 @@
       <div class="text-center text-gray-400 pb-1">
         {{ t("tw.rates_title") }}
       </div>
-      <div v-if="!rows.length" class="text-center p-2">
-        {{ t("tw.rates_loading") }}
+      <div v-if="!rows.length" class="text-center p-2 text-gray-400">
+        {{ initialLoading() ? t("tw.rates_loading") : t("tw.rates_no_data") }}
       </div>
       <div
         v-for="row in rows"
@@ -58,6 +58,7 @@ const {
   findPriceByQuery,
   autoCurrency,
   queuePricesFetch,
+  initialLoading,
 } = usePoeninja();
 
 if (props.config.wmFlags[0] === "uninitialized") {

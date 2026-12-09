@@ -14,5 +14,6 @@
   "tw.history_hour": "h",
   "tw.fresh_now": "just now",
   "tw.fresh_min": "m ago",
-  "tw.refresh_hint": "Results are cached up to 15 minutes. Click to fetch the latest prices"
+  "tw.refresh_hint": "Results are cached up to 15 minutes. Click to fetch the latest prices",
+  "tw.rates_no_data": "No poe.ninja data for this league"
 }

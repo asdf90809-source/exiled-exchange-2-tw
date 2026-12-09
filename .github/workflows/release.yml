@@ -97,6 +97,7 @@ jobs:
         env:
           TW_REPO: ${{ github.repository }}
           TW_BUILD: ${{ needs.check.outputs.build }}
+          TW_SUMMARY_FILE: ${{ runner.temp }}/summary.md
         run: node overlay/tw/apply.mjs src
       - name: 打包介面
         working-directory: src/renderer
@@ -112,3 +113,15 @@ jobs:
           npm ci
           npm run build
           npm run package -- --win -p always
+      - name: 把品質摘要寫進發布說明
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPSTREAM_REF: ${{ needs.check.outputs.ref }}
+        run: |
+          set -euo pipefail
+          ver=$(node -p "require('./src/main/package.json').version")
+          notes="$RUNNER_TEMP/notes.md"
+          { echo "基於上游 [$UPSTREAM_REF](https://github.com/$UPSTREAM/releases/tag/$UPSTREAM_REF)，安裝請下載 \`Exiled-Exchange-2-Setup-$ver.exe\`。"; echo; cat "$RUNNER_TEMP/summary.md"; } > "$notes"
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$ver" --jq .id)
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F "body=@$notes" > /dev/null

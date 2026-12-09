@@ -80,17 +80,32 @@
     ]
   },
   {
-    "why": "功能 3：記錄最低 3 筆售價",
+    "why": "功能 3：記錄一般查價最低 3 筆售價",
     "edits": [
       {
         "file": "renderer/src/web/price-check/trade/TradeListing.vue",
         "find": "import { useTradeApi } from \"./trade-api\";",
-        "replace": "import { useTradeApi } from \"./trade-api\";\nimport { twWatchResults } from \"@/web/tw/history\";"
+        "replace": "import { useTradeApi } from \"./trade-api\";\nimport { twFromListing, twWatchResults } from \"@/web/tw/history\";"
       },
       {
         "file": "renderer/src/web/price-check/trade/TradeListing.vue",
         "find": "    const { error, searchResult, groupedResults, search } = useTradeApi();\n",
-        "replace": "    const { error, searchResult, groupedResults, search } = useTradeApi();\n    twWatchResults(\n      () => props.item,\n      () => groupedResults.value,\n    );\n"
+        "replace": "    const { error, searchResult, groupedResults, search } = useTradeApi();\n    twWatchResults(\n      () => props.item,\n      () => twFromListing(groupedResults.value),\n    );\n"
+      }
+    ]
+  },
+  {
+    "why": "功能 3：記錄通貨交換最低 3 筆單價",
+    "edits": [
+      {
+        "file": "renderer/src/web/price-check/trade/TradeBulk.vue",
+        "find": "    watch(result, () => {\n      // TODO: If we start having more than just ex & c, this is not scalable",
+        "replace": "    twWatchResults(\n      () => props.item,\n      () => twFromBulk(selectedResults.value, selectedCurr.value),\n    );\n\n    watch(result, () => {\n      // TODO: If we start having more than just ex & c, this is not scalable"
+      },
+      {
+        "file": "renderer/src/web/price-check/trade/TradeBulk.vue",
+        "find": "import { useBulkApi } from \"./bulk-api\";",
+        "replace": "import { useBulkApi } from \"./bulk-api\";\nimport { twFromBulk, twWatchResults } from \"@/web/tw/history\";"
       }
     ]
   },

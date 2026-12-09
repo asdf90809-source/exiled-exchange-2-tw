@@ -2,6 +2,7 @@
 // 環境變數（僅打包發布時需要）：
 //   TW_REPO  = "owner/repo"  自動更新改指向此 repo
 //   TW_BUILD = 1~99          個人版建置序號，版本號變為 x.y.(z*100+序號)
+//   TW_SUMMARY_FILE = 路徑    另存品質摘要（寫進發布說明用）
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -145,7 +146,9 @@ if (TW_BUILD) {
   }
 }
 
+const skipped = report.filter((l) => l.includes("⚠ 略過")).length;
+if (skipped) report.unshift(`> ⚠ 有 ${skipped} 項補丁因上游改動而略過，相關功能本版暫時失效`, "");
 const text = report.join("\n");
 console.log(text);
-if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text + "\n");
+for (const f of [process.env.GITHUB_STEP_SUMMARY, process.env.TW_SUMMARY_FILE]) if (f) fs.appendFileSync(f, text + "\n");
 process.exit(failed ? 1 : 0);
