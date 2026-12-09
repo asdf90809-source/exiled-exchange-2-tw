@@ -15,5 +15,11 @@
   "tw.fresh_now": "just now",
   "tw.fresh_min": "m ago",
   "tw.refresh_hint": "Results are cached up to 15 minutes. Click to fetch the latest prices",
-  "tw.rates_no_data": "No poe.ninja data for this league"
+  "tw.rates_no_data": "No poe.ninja data for this league",
+  "tw.sum_min": "Lowest",
+  "tw.sum_min_hint": "Cheapest listing (excluding yours)",
+  "tw.sum_median": "Median",
+  "tw.sum_median_hint": "Median of the {0} cheapest listings",
+  "tw.sum_suggest": "Suggested",
+  "tw.sum_suggest_hint": "Lowest price after skipping the 2 cheapest (common bait/mistakes); good for a quick sale"
 }

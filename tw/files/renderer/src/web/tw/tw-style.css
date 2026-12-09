@@ -1,0 +1,34 @@
+/* 繁中版樣式微調：只在介面語言為繁中時生效 */
+
+/* 1. 中文改用繁中字型（英數字仍用遊戲字型），避免出現日文或簡中字形 */
+html[lang="cmn-Hant"] .font-poe-sc {
+  font-family: FontinSmallCaps, FrizQuadrataC, "Microsoft JhengHei UI",
+    "Microsoft JhengHei", "Noto Sans TC", "PingFang TC", sans-serif;
+}
+html[lang="cmn-Hant"] .font-poe {
+  font-family: Fontin, FrizQuadrataC, "Microsoft JhengHei UI",
+    "Microsoft JhengHei", "Noto Sans TC", "PingFang TC", sans-serif;
+}
+html[lang="cmn-Hant"] .font-sans,
+html[lang="cmn-Hant"] .font-exo2 {
+  font-family: Exo2, "Microsoft JhengHei UI", "Microsoft JhengHei",
+    "Noto Sans TC", "PingFang TC", sans-serif;
+}
+
+/* 2. 查價結果的價格放大加粗 */
+.tw-price {
+  font-size: 1.15em;
+  font-weight: 600;
+  color: #f3f4f6;
+}
+
+/* 3. 神聖石標價用金色，避免和崇高石搞混 */
+.tw-price.tw-cur-divine,
+.tw-gold {
+  color: #f5c542;
+}
+.tw-price.tw-cur-divine {
+  background: rgba(245, 197, 66, 0.12);
+  border-radius: 0.25rem;
+  padding: 0 0.25rem;
+}

@@ -193,5 +193,55 @@
         "replace": "import { artificialSlowdown } from \"./artificial-slowdown\";\nimport TwFreshness from \"@/web/tw/TwFreshness.vue\";"
       }
     ]
+  },
+  {
+    "why": "樣式微調：載入繁中樣式檔、註冊通貨中文名稱",
+    "edits": [
+      {
+        "file": "renderer/src/web/App.vue",
+        "find": "@import url(\"../assets/font.css\");",
+        "replace": "@import url(\"../assets/font.css\");\n@import url(\"./tw/tw-style.css\");"
+      },
+      {
+        "file": "renderer/src/main.ts",
+        "find": "import { Host } from \"./web/background/IPC\";",
+        "replace": "import { Host } from \"./web/background/IPC\";\nimport { twCurrencyName } from \"./web/tw/currency\";"
+      },
+      {
+        "file": "renderer/src/main.ts",
+        "find": "  app.use(i18nPlugin);",
+        "replace": "  app.use(i18nPlugin);\n  app.config.globalProperties.$twCur = twCurrencyName;"
+      }
+    ]
+  },
+  {
+    "why": "樣式微調：查價結果價格放大、通貨顯示中文名、神聖石金色",
+    "edits": [
+      {
+        "file": "renderer/src/web/price-check/trade/TradeItem.vue",
+        "find": "      <span\n        :class=\"{\n          'line-through': false,\n        }\"\n        >{{ result.priceAmount }} {{ result.priceCurrency\n        }}",
+        "replace": "      <span\n        class=\"tw-price\"\n        :class=\"'tw-cur-' + result.priceCurrency\"\n        >{{ result.priceAmount }} {{ $twCur(result.priceCurrency)\n        }}"
+      }
+    ]
+  },
+  {
+    "why": "價格摘要列：查價視窗顯示最低價、中位數、建議售價",
+    "edits": [
+      {
+        "file": "renderer/src/web/price-check/trade/TradeListing.vue",
+        "find": "    <div class=\"layout-column overflow-y-auto overflow-x-hidden\">\n      <table class=\"table-stripped w-full\">",
+        "replace": "    <tw-price-summary :results=\"groupedResults\" />\n    <div class=\"layout-column overflow-y-auto overflow-x-hidden\">\n      <table class=\"table-stripped w-full\">"
+      },
+      {
+        "file": "renderer/src/web/price-check/trade/TradeListing.vue",
+        "find": "import TwFreshness from \"@/web/tw/TwFreshness.vue\";",
+        "replace": "import TwFreshness from \"@/web/tw/TwFreshness.vue\";\nimport TwPriceSummary from \"@/web/tw/TwPriceSummary.vue\";"
+      },
+      {
+        "file": "renderer/src/web/price-check/trade/TradeListing.vue",
+        "find": "    TwFreshness,\n",
+        "replace": "    TwFreshness,\n    TwPriceSummary,\n"
+      }
+    ]
   }
 ]

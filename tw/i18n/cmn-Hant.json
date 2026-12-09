@@ -73,5 +73,11 @@
   "tw.fresh_now": "剛查詢",
   "tw.fresh_min": " 分前",
   "tw.refresh_hint": "結果最多快取 15 分鐘。點一下重新向交易站查詢最新價格",
-  "tw.rates_no_data": "目前聯盟沒有 poe.ninja 價格資料（只支援國際服熱門聯盟）"
+  "tw.rates_no_data": "目前聯盟沒有 poe.ninja 價格資料（只支援國際服熱門聯盟）",
+  "tw.sum_min": "最低價",
+  "tw.sum_min_hint": "目前最便宜的一筆（不含自己的上架）",
+  "tw.sum_median": "中位數",
+  "tw.sum_median_hint": "最便宜 {0} 筆的中位數",
+  "tw.sum_suggest": "建議售價",
+  "tw.sum_suggest_hint": "略過最低 2 筆（常見釣魚價或錯標）後的最低價，適合想快速賣出"
 }
