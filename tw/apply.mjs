@@ -78,7 +78,19 @@ try {
   })(tw);
   writeJson(i18n("cmn-Hant"), tw);
 
-  const enFlat = flatten(en), twFlat = flatten(tw), keys = Object.keys(enFlat);
+  // 程式裡直接寫死在 t("…") 的英文字（不在英文原檔中，舊的覆蓋率檢查抓不到）
+  const literal = new Set();
+  (function scan(dir) {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const f = path.join(dir, ent.name);
+      if (ent.isDirectory()) scan(f);
+      else if (/\.(vue|ts)$/.test(ent.name))
+        for (const m of fs.readFileSync(f, "utf8").matchAll(/\bt\(\s*"([A-Za-z][^".:]*)"/g)) literal.add(m[1]);
+    }
+  })(src("renderer/src"));
+  const enFlat = flatten(en), twFlat = flatten(tw);
+  for (const k of literal) if (!(k in enFlat)) enFlat[k] = k;
+  const keys = Object.keys(enFlat);
   const missing = keys.filter((k) => !(k in twFlat));
   const untranslated = keys.filter((k) => twFlat[k] === enFlat[k] && /[A-Za-z]{3,}/.test(enFlat[k]));
   report.push(

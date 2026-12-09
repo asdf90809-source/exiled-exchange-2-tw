@@ -243,5 +243,15 @@
         "replace": "    TwFreshness,\n    TwPriceSummary,\n"
       }
     ]
+  },
+  {
+    "why": "匯率小視窗：div ⇒ ex 改顯示通貨名稱",
+    "edits": [
+      {
+        "file": "renderer/src/web/price-check/PriceCheckWindow.vue",
+        "find": "                {{ i / 10 }} div ⇒ {{ Math.round((stableOrbCost * i) / 10) }}\n                {{ xchgRateCurrency.abbrev }}",
+        "replace": "                {{ i / 10 }} {{ $twCur(\"divine\") }} ⇒\n                {{ Math.round((stableOrbCost * i) / 10) }}\n                {{ $twCur(xchgRateCurrency.id) }}"
+      }
+    ]
   }
 ]
