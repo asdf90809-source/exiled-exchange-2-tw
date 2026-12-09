@@ -93,5 +93,90 @@
         "replace": "    const { error, searchResult, groupedResults, search } = useTradeApi();\n    twWatchResults(\n      () => props.item,\n      () => groupedResults.value,\n    );\n"
       }
     ]
+  },
+  {
+    "why": "快取標示＋強制刷新：一般查價記錄查詢時間、可略過快取",
+    "edits": [
+      {
+        "file": "renderer/src/web/price-check/trade/pathofexile-trade.ts",
+        "find": "import { Cache } from \"./Cache\";",
+        "replace": "import { Cache } from \"./Cache\";\nimport {\n  twMarkFetched,\n  twSkipFetchCache,\n  twSkipSearchCache,\n} from \"@/web/tw/freshness\";"
+      },
+      {
+        "file": "renderer/src/web/price-check/trade/pathofexile-trade.ts",
+        "find": "  let data = cache.get<SearchResult>([body, leagueId]);",
+        "replace": "  let data = twSkipSearchCache()\n    ? undefined\n    : cache.get<SearchResult>([body, leagueId]);"
+      },
+      {
+        "file": "renderer/src/web/price-check/trade/pathofexile-trade.ts",
+        "find": "      data = _data;\n    }\n\n    cache.set<SearchResult>(",
+        "replace": "      data = _data;\n      twMarkFetched(data.id);\n    }\n\n    cache.set<SearchResult>("
+      },
+      {
+        "file": "renderer/src/web/price-check/trade/pathofexile-trade.ts",
+        "find": "  let data = cache.get<FetchResult[]>(resultIds);",
+        "replace": "  let data = twSkipFetchCache()\n    ? undefined\n    : cache.get<FetchResult[]>(resultIds);"
+      }
+    ]
+  },
+  {
+    "why": "快取標示＋強制刷新：通貨交換查價記錄查詢時間、可略過快取",
+    "edits": [
+      {
+        "file": "renderer/src/web/price-check/trade/pathofexile-bulk.ts",
+        "find": "import { Cache } from \"./Cache\";",
+        "replace": "import { Cache } from \"./Cache\";\nimport { twMarkFetched, twSkipSearchCache } from \"@/web/tw/freshness\";"
+      },
+      {
+        "file": "renderer/src/web/price-check/trade/pathofexile-bulk.ts",
+        "find": "  let data = cache.get<SearchResult>([body, leagueId]);",
+        "replace": "  let data = twSkipSearchCache()\n    ? undefined\n    : cache.get<SearchResult>([body, leagueId]);"
+      },
+      {
+        "file": "renderer/src/web/price-check/trade/pathofexile-bulk.ts",
+        "find": "      data = _data;\n    }\n\n    cache.set<SearchResult>(",
+        "replace": "      data = _data;\n      twMarkFetched(data.id);\n    }\n\n    cache.set<SearchResult>("
+      }
+    ]
+  },
+  {
+    "why": "快取標示＋強制刷新：一般查價結果顯示按鈕",
+    "edits": [
+      {
+        "file": "renderer/src/web/price-check/trade/TradeListing.vue",
+        "find": "      <trade-links v-if=\"list\" :get-link=\"makeTradeLink\" />",
+        "replace": "      <tw-freshness v-if=\"list\" :result-id=\"list.id\" @refresh=\"execSearch\" />\n      <trade-links v-if=\"list\" :get-link=\"makeTradeLink\" />"
+      },
+      {
+        "file": "renderer/src/web/price-check/trade/TradeListing.vue",
+        "find": "import { useTradeApi } from \"./trade-api\";",
+        "replace": "import { useTradeApi } from \"./trade-api\";\nimport TwFreshness from \"@/web/tw/TwFreshness.vue\";"
+      },
+      {
+        "file": "renderer/src/web/price-check/trade/TradeListing.vue",
+        "find": "    TradeItem,\n    UiErrorBox,",
+        "replace": "    TradeItem,\n    TwFreshness,\n    UiErrorBox,"
+      }
+    ]
+  },
+  {
+    "why": "快取標示＋強制刷新：通貨交換結果顯示按鈕",
+    "edits": [
+      {
+        "file": "renderer/src/web/price-check/trade/TradeBulk.vue",
+        "find": "      <trade-links v-if=\"result\" :get-link=\"makeTradeLink\" />",
+        "replace": "      <tw-freshness\n        v-if=\"result\"\n        :result-id=\"\n          result.xchgStable.listed.value?.queryId ??\n          result.xchgExalted.listed.value?.queryId ??\n          result.xchgChaos.listed.value?.queryId\n        \"\n        @refresh=\"execSearch\"\n      />\n      <trade-links v-if=\"result\" :get-link=\"makeTradeLink\" />"
+      },
+      {
+        "file": "renderer/src/web/price-check/trade/TradeBulk.vue",
+        "find": "  components: { OnlineFilter, TradeLinks, UiErrorBox },",
+        "replace": "  components: { OnlineFilter, TradeLinks, TwFreshness, UiErrorBox },"
+      },
+      {
+        "file": "renderer/src/web/price-check/trade/TradeBulk.vue",
+        "find": "import { artificialSlowdown } from \"./artificial-slowdown\";",
+        "replace": "import { artificialSlowdown } from \"./artificial-slowdown\";\nimport TwFreshness from \"@/web/tw/TwFreshness.vue\";"
+      }
+    ]
   }
 ]

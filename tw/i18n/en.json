@@ -11,5 +11,8 @@
   "tw.history_recheck": "Click to check again",
   "tw.history_now": "now",
   "tw.history_min": "m",
-  "tw.history_hour": "h"
+  "tw.history_hour": "h",
+  "tw.fresh_now": "just now",
+  "tw.fresh_min": "m ago",
+  "tw.refresh_hint": "Results are cached up to 15 minutes. Click to fetch the latest prices"
 }

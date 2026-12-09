@@ -69,5 +69,8 @@
   "tw.history_recheck": "點一下重新查價",
   "tw.history_now": "剛剛",
   "tw.history_min": " 分前",
-  "tw.history_hour": " 時前"
+  "tw.history_hour": " 時前",
+  "tw.fresh_now": "剛查詢",
+  "tw.fresh_min": " 分前",
+  "tw.refresh_hint": "結果最多快取 15 分鐘。點一下重新向交易站查詢最新價格"
 }
