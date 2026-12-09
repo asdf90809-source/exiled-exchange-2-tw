@@ -30,6 +30,16 @@
     ]
   },
   {
+    "why": "查價結果快取 5 → 15 分鐘（重查同物品不佔官方查詢次數）",
+    "edits": [
+      {
+        "file": "renderer/src/web/price-check/trade/Cache.ts",
+        "find": "const CACHE_TTL = 300;",
+        "replace": "const CACHE_TTL = 900;"
+      }
+    ]
+  },
+  {
     "why": "功能 1：市集搜尋中英混打＋俗稱",
     "edits": [
       {
