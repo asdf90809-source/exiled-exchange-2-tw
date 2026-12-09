@@ -1,0 +1,15 @@
+{
+  "_comment": "繁中版新增功能的英文備援文字（介面語言非繁中時顯示）",
+  "tw.rates_name": "Currency rates",
+  "tw.rates_title": "Currency rates (poe.ninja)",
+  "tw.rates_loading": "Loading…",
+  "tw.rates_change": "7-day change",
+  "tw.history_name": "Price check history",
+  "tw.history_title": "Recent price checks",
+  "tw.history_clear": "Clear",
+  "tw.history_empty": "No price checks yet",
+  "tw.history_recheck": "Click to check again",
+  "tw.history_now": "now",
+  "tw.history_min": "m",
+  "tw.history_hour": "h"
+}

@@ -23,20 +23,59 @@ function flatten(obj, prefix = "", out = {}) {
   return out;
 }
 function setDeep(obj, flatKey, value, enRoot) {
-  // 依英文原檔的巢狀結構決定 key 怎麼切（有些 key 本身含空白或點）
+  // 依英文原檔的巢狀結構決定 key 怎麼切（上游有些 key 本身含點，如 "map.mods.heist"）
   const parts = flatKey.split(".");
   let node = obj, enNode = enRoot, i = 0;
   while (i < parts.length - 1) {
     const head = parts[i];
+    const rest = parts.slice(i).join(".");
     if (enNode && typeof enNode[head] === "object") {
-      node[head] ??= {};
-      node = node[head]; enNode = enNode[head]; i++;
-    } else break;
+      enNode = enNode[head];
+    } else if (enNode && rest in enNode) {
+      break; // 上游本身就是含點的扁平 key
+    } else {
+      enNode = undefined; // 新增的 key：建立巢狀結構
+    }
+    if (typeof node[head] !== "object" || node[head] === null) node[head] = {};
+    node = node[head];
+    i++;
   }
   node[parts.slice(i).join(".")] = value;
 }
 
+// ---------- 0. 新增檔案（tw/files 依上游路徑放入） ----------
+const copied = [];
+function copyTree(from, rel = "") {
+  if (!fs.existsSync(from)) return;
+  for (const ent of fs.readdirSync(from, { withFileTypes: true })) {
+    const r = path.join(rel, ent.name);
+    if (ent.isDirectory()) copyTree(path.join(from, ent.name), r);
+    else {
+      const dest = p(r);
+      if (fs.existsSync(dest)) { failed = true; report.push(`❌ 上游已有同名檔，拒絕覆蓋：${r}`); continue; }
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.copyFileSync(path.join(from, ent.name), dest);
+      copied.push(r);
+    }
+  }
+}
+copyTree(twPath("files"));
+
 // ---------- 1. 介面翻譯 ----------
+try {
+  const enOverlayFile = twPath("i18n/en.json");
+  if (fs.existsSync(enOverlayFile)) {
+    const enFile = p("renderer/public/data/en/app_i18n.json");
+    const en = readJson(enFile);
+    for (const [k, v] of Object.entries(readJson(enOverlayFile))) {
+      if (!k.startsWith("_")) setDeep(en, k, v, en);
+    }
+    writeJson(enFile, en);
+  }
+} catch (e) {
+  failed = true;
+  report.push(`❌ 英文備援文字套用失敗：${e.message}`);
+}
 try {
   const enFile = p("renderer/public/data/en/app_i18n.json");
   const twFile = p("renderer/public/data/cmn-Hant/app_i18n.json");
@@ -92,22 +131,33 @@ try {
   report.push(`❌ 介面翻譯套用失敗：${e.message}`);
 }
 
-// ---------- 2. 小補丁 ----------
-report.push("", "## 小補丁", "| 項目 | 檔案 | 結果 |", "|---|---|---|");
+// ---------- 2. 小補丁（每項的所有修改要嘛全部套用、要嘛全部略過） ----------
+report.push("", "## 小補丁與新功能掛載", "| 項目 | 結果 |", "|---|---|");
 for (const t of readJson(twPath("tweaks.json"))) {
-  for (const f of t.files) {
-    const file = p(f);
-    let result;
-    if (!fs.existsSync(file)) result = "⚠ 檔案不存在（上游已改動）";
-    else {
-      const src = fs.readFileSync(file, "utf8");
-      if (src.includes(t.find)) { fs.writeFileSync(file, src.split(t.find).join(t.replace), "utf8"); result = "✅ 已套用"; }
-      else if (src.includes(t.replace)) result = "✅ 已是目標值";
-      else result = "⚠ 找不到原字串（上游已改動，需檢查）";
-    }
-    report.push(`| ${t.why} | ${path.basename(f)} | ${result} |`);
+  const plans = [];
+  let problem = null;
+  for (const ed of t.edits) {
+    const file = p(ed.file);
+    if (!fs.existsSync(file)) { problem = `找不到檔案 ${ed.file}`; break; }
+    const src = plans.find((x) => x.file === file)?.out ?? fs.readFileSync(file, "utf8");
+    const eol = src.includes("\r\n") ? "\r\n" : "\n";
+    const find = ed.find.replace(/\r?\n/g, eol);
+    const repl = ed.replace.replace(/\r?\n/g, eol);
+    const count = src.split(find).length - 1;
+    if (count !== 1) { problem = `${path.basename(ed.file)} 中原字串出現 ${count} 次（應為 1）`; break; }
+    const out = src.replace(find, () => repl);
+    const existing = plans.find((x) => x.file === file);
+    if (existing) existing.out = out; else plans.push({ file, out });
+  }
+  if (problem) {
+    report.push(`| ${t.why} | ⚠ 略過：${problem}（上游已改動，需更新 tweaks.json） |`);
+    if (t.required) failed = true;
+  } else {
+    for (const x of plans) fs.writeFileSync(x.file, x.out, "utf8");
+    report.push(`| ${t.why} | ✅ 已套用 |`);
   }
 }
+if (copied.length) report.push("", `新增檔案 ${copied.length} 個：${copied.map((f) => path.basename(f)).join("、")}`);
 
 // ---------- 3. 發布設定 ----------
 const { TW_REPO, TW_BUILD } = process.env;

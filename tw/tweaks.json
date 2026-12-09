@@ -1,14 +1,87 @@
 [
   {
-    "why": "查價結果人為延遲 0.9 秒 → 0.25 秒",
-    "files": ["renderer/src/web/price-check/trade/TradeListing.vue", "renderer/src/web/price-check/trade/TradeBulk.vue"],
-    "find": "artificialSlowdown(900)",
-    "replace": "artificialSlowdown(250)"
+    "why": "查價結果顯示延遲 0.9 秒 → 0.25 秒",
+    "edits": [
+      {
+        "file": "renderer/src/web/price-check/trade/TradeListing.vue",
+        "find": "artificialSlowdown(900)",
+        "replace": "artificialSlowdown(250)"
+      },
+      {
+        "file": "renderer/src/web/price-check/trade/TradeBulk.vue",
+        "find": "artificialSlowdown(900)",
+        "replace": "artificialSlowdown(250)"
+      }
+    ]
   },
   {
-    "why": "價格趨勢/預測人為延遲 0.8 秒 → 0.25 秒",
-    "files": ["renderer/src/web/price-check/trends/PriceTrend.vue", "renderer/src/web/price-check/price-prediction/PricePrediction.vue"],
-    "find": "artificialSlowdown(800)",
-    "replace": "artificialSlowdown(250)"
+    "why": "價格趨勢／預測延遲 0.8 秒 → 0.25 秒",
+    "edits": [
+      {
+        "file": "renderer/src/web/price-check/trends/PriceTrend.vue",
+        "find": "artificialSlowdown(800)",
+        "replace": "artificialSlowdown(250)"
+      },
+      {
+        "file": "renderer/src/web/price-check/price-prediction/PricePrediction.vue",
+        "find": "artificialSlowdown(800)",
+        "replace": "artificialSlowdown(250)"
+      }
+    ]
+  },
+  {
+    "why": "功能 1：市集搜尋中英混打＋俗稱",
+    "edits": [
+      {
+        "file": "renderer/src/web/item-search/WidgetItemSearch.vue",
+        "find": "import { ItemSearchWidget } from \"./widget.js\";",
+        "replace": "import { ItemSearchWidget } from \"./widget.js\";\nimport { twFindItems } from \"@/web/tw/search-alias\";"
+      },
+      {
+        "file": "renderer/src/web/item-search/WidgetItemSearch.vue",
+        "find": "function findItems(opts: {",
+        "replace": "const findItems: typeof _upstreamFindItems = (o) =>\n  twFindItems(o, _upstreamFindItems);\nfunction _upstreamFindItems(opts: {"
+      }
+    ]
+  },
+  {
+    "why": "功能 2、3：登記「通貨匯率」「查價歷史」小工具",
+    "edits": [
+      {
+        "file": "renderer/src/web/overlay/widget-registry.ts",
+        "find": "registry.widgets.push(WidgetLibrary as unknown as WidgetComponent);",
+        "replace": "registry.widgets.push(WidgetLibrary as unknown as WidgetComponent);\n// 繁中版新增\nimport WidgetTwRates from \"@/web/tw/WidgetTwRates.vue\";\nimport WidgetTwHistory from \"@/web/tw/WidgetTwHistory.vue\";\nregistry.widgets.push(WidgetTwRates as unknown as WidgetComponent);\nregistry.widgets.push(WidgetTwHistory as unknown as WidgetComponent);"
+      }
+    ]
+  },
+  {
+    "why": "功能 3：查價時寫入歷史",
+    "edits": [
+      {
+        "file": "renderer/src/web/price-check/PriceCheckWindow.vue",
+        "find": "import { ItemCategory, ItemRarity, parseClipboard, ParsedItem } from \"@/parser\";",
+        "replace": "import { ItemCategory, ItemRarity, parseClipboard, ParsedItem } from \"@/parser\";\nimport { twRecordCheck } from \"@/web/tw/history\";"
+      },
+      {
+        "file": "renderer/src/web/price-check/PriceCheckWindow.vue",
+        "find": "      if (item.value.isOk()) {\n        queuePricesFetch();\n",
+        "replace": "      if (item.value.isOk()) {\n        queuePricesFetch();\n        twRecordCheck(item.value.value);\n"
+      }
+    ]
+  },
+  {
+    "why": "功能 3：記錄最低 3 筆售價",
+    "edits": [
+      {
+        "file": "renderer/src/web/price-check/trade/TradeListing.vue",
+        "find": "import { useTradeApi } from \"./trade-api\";",
+        "replace": "import { useTradeApi } from \"./trade-api\";\nimport { twWatchResults } from \"@/web/tw/history\";"
+      },
+      {
+        "file": "renderer/src/web/price-check/trade/TradeListing.vue",
+        "find": "    const { error, searchResult, groupedResults, search } = useTradeApi();\n",
+        "replace": "    const { error, searchResult, groupedResults, search } = useTradeApi();\n    twWatchResults(\n      () => props.item,\n      () => groupedResults.value,\n    );\n"
+      }
+    ]
   }
 ]

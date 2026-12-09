@@ -57,5 +57,17 @@
   "online_filter.ratio_tooltip": "用於本地排序的比例\n官方交易網站預設為 7.5:1",
   "filters.hide_revives": "僅在數值不為 0，而且你不打算使用崇高石時才選擇？",
   "filters.fill_rune_iron": "鑲嵌滿鍛鐵符文",
-  "app.thanks_3rd_party": "這個工具依賴於 {0}，歡迎支持他們！"
+  "app.thanks_3rd_party": "這個工具依賴於 {0}，歡迎支持他們！",
+  "tw.rates_name": "通貨匯率",
+  "tw.rates_title": "通貨匯率（poe.ninja）",
+  "tw.rates_loading": "載入中…",
+  "tw.rates_change": "7 日漲跌",
+  "tw.history_name": "查價歷史",
+  "tw.history_title": "最近查價",
+  "tw.history_clear": "清除",
+  "tw.history_empty": "還沒有查價紀錄",
+  "tw.history_recheck": "點一下重新查價",
+  "tw.history_now": "剛剛",
+  "tw.history_min": " 分前",
+  "tw.history_hour": " 時前"
 }
