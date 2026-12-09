@@ -115,7 +115,7 @@ if (TW_REPO) {
   const [owner, repo] = TW_REPO.split("/");
   const yml = p("main/electron-builder.yml");
   const src = fs.readFileSync(yml, "utf8");
-  const next = src.replace(/^publish:\n(?:\s+-.*\n)+/m, `publish:\n  provider: github\n  owner: ${owner}\n  repo: ${repo}\n  releaseType: release\n`);
+  const next = src.replace(/^publish:\r?\n(?:[ \t]+-.*\r?\n)+/m, `publish:\n  provider: github\n  owner: ${owner}\n  repo: ${repo}\n  releaseType: release\n`);
   if (next === src) { failed = true; report.push("❌ 無法改寫自動更新來源（electron-builder.yml 格式已變）"); }
   else { fs.writeFileSync(yml, next, "utf8"); report.push("", `自動更新來源 → ${TW_REPO}`); }
 }
