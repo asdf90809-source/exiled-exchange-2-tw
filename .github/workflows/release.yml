@@ -1,0 +1,114 @@
+# 個人繁中版自動發布
+# 每 6 小時檢查上游是否有新版本；有就套用繁中覆蓋層、在雲端打包 Windows 版並發布。
+# 你的 EE2 會透過內建自動更新抓到這裡的新版。
+name: 繁中版自動發布
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      upstream_ref:
+        description: "上游版本（tag 或分支，留空 = 最新正式版）"
+        required: false
+        default: ""
+      force:
+        description: "即使上游沒更新也重新打包（例如只改了翻譯）"
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths: ["tw/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  UPSTREAM: Kvan7/Exiled-Exchange-2
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      ref: ${{ steps.decide.outputs.ref }}
+      build: ${{ steps.decide.outputs.build }}
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - id: decide
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_REF: ${{ inputs.upstream_ref }}
+          FORCE: ${{ github.event_name == 'push' || inputs.force == true }}
+        run: |
+          set -euo pipefail
+          # 1. 上游目標版本
+          if [ -n "${INPUT_REF:-}" ]; then
+            ref="$INPUT_REF"
+          else
+            ref=$(gh api "repos/$UPSTREAM/releases/latest" --jq .tag_name)
+          fi
+          ver=${ref#v}
+          if ! [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            ver=$(gh api "repos/$UPSTREAM/contents/main/package.json?ref=$ref" --jq .content | base64 -d | jq -r .version)
+          fi
+          IFS=. read -r a b c <<< "$ver"
+          base="$a.$b.$((c * 100))"
+          # 2. 自己最新一版
+          mine=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=1" --jq '.[0].tag_name // ""')
+          mine=${mine#v}
+          build=1; same=false
+          if [ -n "$mine" ]; then
+            IFS=. read -r ma mb mc <<< "$mine"
+            if [ "$ma.$mb.$((mc / 100 * 100))" = "$base" ]; then
+              same=true; build=$((mc % 100 + 1))
+            fi
+          fi
+          run=true
+          if [ "$same" = true ] && [ "$FORCE" != true ]; then run=false; fi
+          if [ "$build" -gt 99 ]; then echo "::error::同一上游版本的個人建置已達 99 次上限"; exit 1; fi
+          echo "上游 $ref（$ver）｜自己最新 ${mine:-無}｜本次序號 $build｜執行 $run" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
+  package:
+    needs: check
+    if: needs.check.outputs.run == 'true'
+    runs-on: windows-2025
+    steps:
+      - name: 取得繁中覆蓋層
+        uses: actions/checkout@v4
+        with:
+          path: overlay
+      - name: 取得上游原始碼
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM }}
+          ref: ${{ needs.check.outputs.ref }}
+          path: src
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: 套用繁中覆蓋層與小補丁
+        env:
+          TW_REPO: ${{ github.repository }}
+          TW_BUILD: ${{ needs.check.outputs.build }}
+        run: node overlay/tw/apply.mjs src
+      - name: 打包介面
+        working-directory: src/renderer
+        run: |
+          npm ci
+          npm run make-index-files
+          npm run build
+      - name: 打包主程式並發布
+        working-directory: src/main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm ci
+          npm run build
+          npm run package -- --win -p always

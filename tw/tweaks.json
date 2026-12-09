@@ -1,0 +1,14 @@
+[
+  {
+    "why": "查價結果人為延遲 0.9 秒 → 0.25 秒",
+    "files": ["renderer/src/web/price-check/trade/TradeListing.vue", "renderer/src/web/price-check/trade/TradeBulk.vue"],
+    "find": "artificialSlowdown(900)",
+    "replace": "artificialSlowdown(250)"
+  },
+  {
+    "why": "價格趨勢/預測人為延遲 0.8 秒 → 0.25 秒",
+    "files": ["renderer/src/web/price-check/trends/PriceTrend.vue", "renderer/src/web/price-check/price-prediction/PricePrediction.vue"],
+    "find": "artificialSlowdown(800)",
+    "replace": "artificialSlowdown(250)"
+  }
+]
