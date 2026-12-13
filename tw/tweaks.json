@@ -268,5 +268,15 @@
         "replace": ":placeholder=\"t('tw.private_league_ph')\""
       }
     ]
+  },
+  {
+    "why": "修正換界石：新版遊戲在屬性區第一行多了「怪物等級」，導致階級與怪群大小等屬性讀不到、地圖無法查價",
+    "edits": [
+      {
+        "file": "renderer/src/parser/Parser.ts",
+        "find": "if (section[0].startsWith(_$.WAYSTONE_REVIVES) && item.info.map?.tier) {",
+        "replace": "if (\n    section.some((line) => line.startsWith(_$.WAYSTONE_REVIVES)) &&\n    item.info.map?.tier\n  ) {"
+      }
+    ]
   }
 ]
