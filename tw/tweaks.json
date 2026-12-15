@@ -278,5 +278,25 @@
         "replace": "if (\n    section.some((line) => line.startsWith(_$.WAYSTONE_REVIVES)) &&\n    item.info.map?.tier\n  ) {"
       }
     ]
+  },
+  {
+    "why": "完整詞綴：查價面板逐行顯示遊戲沒翻到的英文詞綴（官方繁中句型）",
+    "edits": [
+      {
+        "file": "renderer/src/web/price-check/CheckedItem.vue",
+        "find": "      @submit=\"doSearch = true\"\n    />\n    <trade-listing",
+        "replace": "      @submit=\"doSearch = true\"\n    />\n    <tw-mod-list :item=\"item\" />\n    <trade-listing"
+      },
+      {
+        "file": "renderer/src/web/price-check/CheckedItem.vue",
+        "find": "import FiltersBlock from \"./filters/FiltersBlock.vue\";",
+        "replace": "import FiltersBlock from \"./filters/FiltersBlock.vue\";\nimport TwModList from \"@/web/tw/TwModList.vue\";"
+      },
+      {
+        "file": "renderer/src/web/price-check/CheckedItem.vue",
+        "find": "    FiltersBlock,\n    FilterName,",
+        "replace": "    FiltersBlock,\n    TwModList,\n    FilterName,"
+      }
+    ]
   }
 ]
