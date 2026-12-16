@@ -205,12 +205,12 @@
       {
         "file": "renderer/src/main.ts",
         "find": "import { Host } from \"./web/background/IPC\";",
-        "replace": "import { Host } from \"./web/background/IPC\";\nimport { twCurrencyName, twLeagueName } from \"./web/tw/currency\";"
+        "replace": "import { Host } from \"./web/background/IPC\";\nimport { twCurrencyName, twDivToChaos, twLeagueName } from \"./web/tw/currency\";"
       },
       {
         "file": "renderer/src/main.ts",
         "find": "  app.use(i18nPlugin);",
-        "replace": "  app.use(i18nPlugin);\n  app.config.globalProperties.$twCur = twCurrencyName;\n  app.config.globalProperties.$twLeague = twLeagueName;"
+        "replace": "  app.use(i18nPlugin);\n  app.config.globalProperties.$twCur = twCurrencyName;\n  app.config.globalProperties.$twLeague = twLeagueName;\n  app.config.globalProperties.$twDivToChaos = twDivToChaos;"
       }
     ]
   },
@@ -221,6 +221,21 @@
         "file": "renderer/src/web/price-check/trade/TradeItem.vue",
         "find": "      <span\n        :class=\"{\n          'line-through': false,\n        }\"\n        >{{ result.priceAmount }} {{ result.priceCurrency\n        }}",
         "replace": "      <span\n        class=\"tw-price\"\n        :class=\"'tw-cur-' + result.priceCurrency\"\n        >{{ result.priceAmount }} {{ $twCur(result.priceCurrency)\n        }}"
+      }
+    ]
+  },
+  {
+    "why": "神聖石標價後面顯示約等於多少混沌石；其他通貨的換算單位改中文",
+    "edits": [
+      {
+        "file": "renderer/src/web/price-check/trade/TradeItem.vue",
+        "find": "${result.normalizedPriceCurrency.abbrev})",
+        "replace": "${$twCur(result.normalizedPriceCurrency.id)})"
+      },
+      {
+        "file": "renderer/src/web/price-check/trade/TradeItem.vue",
+        "find": "      <span\n        v-if=\"result.listedTimes > 2\"",
+        "replace": "      <span\n        v-if=\"result.priceCurrency === 'divine' && $twDivToChaos(result.priceAmount)\"\n        class=\"tw-conv\"\n        >({{ $twDivToChaos(result.priceAmount) }})</span\n      >\n      <span\n        v-if=\"result.listedTimes > 2\""
       }
     ]
   },
