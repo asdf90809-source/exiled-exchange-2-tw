@@ -293,5 +293,35 @@
         "replace": "      showFilterSources,\n      twVisible: computed(() =>\n        props.stats.filter((s) => !!s.hidden === showHidden.value),\n      ),\n      twAllOn: computed(() => {\n        const list = props.stats.filter((s) => !!s.hidden === showHidden.value);\n        return list.length > 0 && list.every((s) => !s.disabled);\n      }),\n      twToggleAll() {\n        const list = props.stats.filter((s) => !!s.hidden === showHidden.value);\n        const on = list.some((s) => s.disabled);\n        for (const s of list) s.disabled = !on;\n      },\n      totalSelectedMods:"
       }
     ]
+  },
+  {
+    "why": "交易網站回傳網頁（維護／防護驗證／限流）時顯示中文原因，取代「Unexpected token '<'」",
+    "edits": [
+      {
+        "file": "renderer/src/web/price-check/trade/pathofexile-trade.ts",
+        "find": "import { RateLimiter } from \"./RateLimiter\";",
+        "replace": "import { RateLimiter } from \"./RateLimiter\";\nimport { twTradeJson } from \"@/web/tw/trade-json\";"
+      },
+      {
+        "file": "renderer/src/web/price-check/trade/pathofexile-trade.ts",
+        "find": "(await response.json()) as TradeResponse<SearchResult>;",
+        "replace": "(await twTradeJson(response)) as TradeResponse<SearchResult>;"
+      },
+      {
+        "file": "renderer/src/web/price-check/trade/pathofexile-trade.ts",
+        "find": "(await response.json()) as TradeResponse<{",
+        "replace": "(await twTradeJson(response)) as TradeResponse<{"
+      },
+      {
+        "file": "renderer/src/web/price-check/trade/pathofexile-bulk.ts",
+        "find": "import { RateLimiter } from \"./RateLimiter\";",
+        "replace": "import { RateLimiter } from \"./RateLimiter\";\nimport { twTradeJson } from \"@/web/tw/trade-json\";"
+      },
+      {
+        "file": "renderer/src/web/price-check/trade/pathofexile-bulk.ts",
+        "find": "(await response.json()) as TradeResponse<SearchResult>;",
+        "replace": "(await twTradeJson(response)) as TradeResponse<SearchResult>;"
+      }
+    ]
   }
 ]
