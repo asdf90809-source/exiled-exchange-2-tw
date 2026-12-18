@@ -107,12 +107,23 @@ jobs:
           npm run build
       - name: 打包主程式並發布
         working-directory: src/main
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           npm ci
           npm run build
+          # 先建好發布頁：安裝版與免安裝版會同時上傳，若讓兩者各自建立會撞在一起，
+          # 失敗的那邊會中斷，自動更新需要的 latest.yml 就傳不上去
+          ver=$(node -p "require('./package.json').version")
+          if ! gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$ver" --jq .id > /dev/null 2>&1; then
+            gh api "repos/$GITHUB_REPOSITORY/releases" -f tag_name="v$ver" -f target_commitish="$GITHUB_SHA" -f name="$ver" > /dev/null
+          fi
           npm run package -- --win -p always
+          # 確認自動更新檔案都已上傳
+          assets=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$ver" --jq '[.assets[].name]|join(",")')
+          echo "已上傳：$assets"
+          case ",$assets," in *,latest.yml,*) ;; *) echo "::error::缺少 latest.yml，自動更新會失效"; exit 1;; esac
       - name: 把品質摘要寫進發布說明
         shell: bash
         env:
