@@ -293,5 +293,25 @@
         "replace": "      showFilterSources,\n      twVisible: computed(() =>\n        props.stats.filter((s) => !!s.hidden === showHidden.value),\n      ),\n      twAllOn: computed(() => {\n        const list = props.stats.filter((s) => !!s.hidden === showHidden.value);\n        return list.length > 0 && list.every((s) => !s.disabled);\n      }),\n      twToggleAll() {\n        const list = props.stats.filter((s) => !!s.hidden === showHidden.value);\n        const on = list.some((s) => s.disabled);\n        for (const s of list) s.disabled = !on;\n      },\n      totalSelectedMods:"
       }
     ]
+  },
+  {
+    "why": "完整詞綴：查價面板逐行顯示遊戲沒翻到的英文詞綴（官方繁中句型）",
+    "edits": [
+      {
+        "file": "renderer/src/web/price-check/CheckedItem.vue",
+        "find": "      @submit=\"doSearch = true\"\n    />\n    <trade-listing",
+        "replace": "      @submit=\"doSearch = true\"\n    />\n    <tw-mod-list :item=\"item\" />\n    <trade-listing"
+      },
+      {
+        "file": "renderer/src/web/price-check/CheckedItem.vue",
+        "find": "import FiltersBlock from \"./filters/FiltersBlock.vue\";",
+        "replace": "import FiltersBlock from \"./filters/FiltersBlock.vue\";\nimport TwModList from \"@/web/tw/TwModList.vue\";"
+      },
+      {
+        "file": "renderer/src/web/price-check/CheckedItem.vue",
+        "find": "    FiltersBlock,\n    FilterName,",
+        "replace": "    FiltersBlock,\n    TwModList,\n    FilterName,"
+      }
+    ]
   }
 ]
