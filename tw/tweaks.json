@@ -270,12 +270,12 @@
     ]
   },
   {
-    "why": "修正換界石：新版遊戲在屬性區第一行多了「怪物等級」，導致階級與怪群大小等屬性讀不到、地圖無法查價",
+    "why": "修正換界石：繁中版「怪物等級」冒號是半形，上游新判斷對不上，導致階級與怪群大小等屬性讀不到、地圖無法查價",
     "edits": [
       {
         "file": "renderer/src/parser/Parser.ts",
-        "find": "if (section[0].startsWith(_$.WAYSTONE_REVIVES) && item.info.map?.tier) {",
-        "replace": "if (\n    section.some((line) => line.startsWith(_$.WAYSTONE_REVIVES)) &&\n    item.info.map?.tier\n  ) {"
+        "find": "if (section[0].startsWith(_$.WAYSTONE_MONSTER_LEVEL) && item.info.map?.tier) {",
+        "replace": "if (\n    section.some(\n      (line) =>\n        line.startsWith(_$.WAYSTONE_MONSTER_LEVEL) ||\n        line.startsWith(_$.WAYSTONE_REVIVES),\n    ) &&\n    item.info.map?.tier\n  ) {"
       }
     ]
   },
