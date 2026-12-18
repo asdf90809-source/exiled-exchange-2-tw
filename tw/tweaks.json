@@ -293,5 +293,15 @@
         "replace": "      showFilterSources,\n      twVisible: computed(() =>\n        props.stats.filter((s) => !!s.hidden === showHidden.value),\n      ),\n      twAllOn: computed(() => {\n        const list = props.stats.filter((s) => !!s.hidden === showHidden.value);\n        return list.length > 0 && list.every((s) => !s.disabled);\n      }),\n      twToggleAll() {\n        const list = props.stats.filter((s) => !!s.hidden === showHidden.value);\n        const on = list.some((s) => s.disabled);\n        for (const s of list) s.disabled = !on;\n      },\n      totalSelectedMods:"
       }
     ]
+  },
+  {
+    "why": "功能：換界石／地圖查價時，看得到的屬性（怪物群大小、掉落機率等）預設全部勾選",
+    "edits": [
+      {
+        "file": "renderer/src/web/price-check/filters/create-stat-filters.ts",
+        "find": "        filter.hidden = \"filters.hide_for_map\";\n      }\n    }\n    return ctx.filters;\n  }\n\n  if (item.info.refName === \"Chronicle of Atzoatl\") {",
+        "replace": "        filter.hidden = \"filters.hide_for_map\";\n      }\n    }\n    enableAllFilters(ctx.filters); // 繁中版：換界石預設全選（只勾看得到的）\n    return ctx.filters;\n  }\n\n  if (item.info.refName === \"Chronicle of Atzoatl\") {"
+      }
+    ]
   }
 ]
