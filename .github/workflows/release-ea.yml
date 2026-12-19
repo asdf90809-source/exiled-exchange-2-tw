@@ -1,0 +1,145 @@
+# 流亡鑑價個人版自動發布
+# 每 6 小時檢查流亡鑑價（Hsiung-Shao/exile-appraiser）是否有新版本；有就套用 ea/ 覆蓋層、跑測試、
+# 在雲端打包 Windows 版並發布到本 repo。安裝版會透過內建自動更新抓到這裡的新版。
+name: 流亡鑑價個人版自動發布
+
+on:
+  schedule:
+    - cron: "47 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      upstream_ref:
+        description: "流亡鑑價版本（tag，留空 = 最新正式版）"
+        required: false
+        default: ""
+      force:
+        description: "即使流亡鑑價沒更新也重新打包（例如只改了補丁）"
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths: ["ea/**", ".github/workflows/release-ea.yml"]
+  # PR 只試打包＋測試，不發布
+  pull_request:
+    paths: ["ea/**", ".github/workflows/release-ea.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-ea-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+env:
+  UPSTREAM: Hsiung-Shao/exile-appraiser
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      ref: ${{ steps.decide.outputs.ref }}
+      build: ${{ steps.decide.outputs.build }}
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - id: decide
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_REF: ${{ inputs.upstream_ref }}
+          FORCE: ${{ github.event_name == 'push' || github.event_name == 'pull_request' || inputs.force == true }}
+        run: |
+          set -euo pipefail
+          # 1. 流亡鑑價目標版本
+          if [ -n "${INPUT_REF:-}" ]; then ref="$INPUT_REF"; else
+            ref=$(gh api "repos/$UPSTREAM/releases/latest" --jq .tag_name)
+          fi
+          ver=${ref#v}
+          if ! [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "::error::無法辨識版本 $ref"; exit 1; fi
+          IFS=. read -r a b c <<< "$ver"
+          base="$a.$b.$((c * 100))"
+          # 2. 本 repo 同一流亡鑑價版本已發過的最大序號（只看 0.x 的流亡鑑價版，EE2 舊版是 0.16 / 1.0）
+          last=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq \
+            "[.[].tag_name | ltrimstr(\"v\") | select(test(\"^$a\\\\.$b\\\\.[0-9]+$\")) | split(\".\")[2] | tonumber
+              | select(. >= $((c * 100)) and . < $((c * 100 + 100)))] | max // empty")
+          if [ -n "$last" ]; then build=$((last % 100 + 1)); same=true; else build=1; same=false; fi
+          run=true
+          if [ "$same" = true ] && [ "$FORCE" != true ]; then run=false; fi
+          if [ "$build" -gt 99 ]; then echo "::error::同一版本的個人建置已達 99 次上限"; exit 1; fi
+          echo "流亡鑑價 $ref｜本次版本 $a.$b.$((c * 100 + build))｜執行 $run" | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo "ref=$ref"; echo "build=$build"; echo "run=$run"; } >> "$GITHUB_OUTPUT"
+
+  package:
+    needs: check
+    if: needs.check.outputs.run == 'true'
+    runs-on: windows-2025
+    steps:
+      - name: 取得覆蓋層
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: overlay
+      - name: 取得流亡鑑價原始碼
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: ${{ env.UPSTREAM }}
+          ref: ${{ needs.check.outputs.ref }}
+          path: src
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - name: 套用個人版補丁
+        env:
+          EA_REPO: ${{ github.repository }}
+          EA_BUILD: ${{ needs.check.outputs.build }}
+          EA_SUMMARY_FILE: ${{ runner.temp }}/summary.md
+        run: node overlay/ea/apply.mjs src
+      - name: 安裝套件
+        working-directory: src
+        run: npm ci --no-audit --no-fund
+      - name: 型別檢查與測試（補丁弄壞原功能就不發布）
+        working-directory: src
+        shell: bash
+        run: |
+          npm run typecheck
+          # 雲端 Windows 機器比作者電腦慢，冷啟動載入模組會超過預設 5 秒逾時（例：main filter-sync 接線守門 5.6 秒）；
+          # 只在這台打包機把逾時放寬到 60 秒，測試內容一條都不跳過
+          node -e "const fs=require('fs');for(const w of require('./package.json').workspaces){const f=w+'/package.json';const p=JSON.parse(fs.readFileSync(f,'utf8'));if(p.scripts&&p.scripts.test){p.scripts.test=p.scripts.test.replace(/vitest run/g,'vitest run --testTimeout=60000');fs.writeFileSync(f,JSON.stringify(p,null,2))}}"
+          npm test
+      - name: 打包並發布
+        working-directory: src
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          npm run build
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            cd main && npx electron-builder build --win -p never && ls dist
+            exit 0
+          fi
+          ver=$(node -p "require('./main/package.json').version")
+          # 先建好發布頁：安裝版與免安裝版同時上傳時才不會各自建立而撞在一起（latest.yml 會漏傳）
+          if ! gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$ver" --jq .id > /dev/null 2>&1; then
+            gh api "repos/$GITHUB_REPOSITORY/releases" -f tag_name="v$ver" -f target_commitish="$GITHUB_SHA" -f name="流亡鑑價個人版 $ver" > /dev/null
+          fi
+          cd main
+          npx electron-builder build --win -p always
+          assets=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$ver" --jq '[.assets[].name]|join(",")')
+          echo "已上傳：$assets"
+          case ",$assets," in *,latest.yml,*) ;; *) echo "::error::缺少 latest.yml，自動更新會失效"; exit 1;; esac
+      - name: 把品質摘要寫進發布說明
+        if: github.event_name != 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPSTREAM_REF: ${{ needs.check.outputs.ref }}
+        run: |
+          set -euo pipefail
+          ver=$(node -p "require('./src/main/package.json').version")
+          notes="$RUNNER_TEMP/notes.md"
+          {
+            echo "基於流亡鑑價 [$UPSTREAM_REF](https://github.com/$UPSTREAM/releases/tag/$UPSTREAM_REF)（MIT，作者 Hsiung-Shao）。"
+            echo "安裝請下載 \`ExileAppraiser-Setup-$ver.exe\`（只有安裝版會自動更新）。"
+            echo
+            cat "$RUNNER_TEMP/summary.md"
+          } > "$notes"
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$ver" --jq .id)
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F "body=@$notes" > /dev/null
