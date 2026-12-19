@@ -7,6 +7,7 @@ declare module "vue" {
   interface ComponentCustomProperties {
     $twCur: (tag: string) => string;
     $twLeague: (name: string) => string;
+    $twDivToChaos: (amount: number) => string;
   }
 }
 
@@ -31,6 +32,20 @@ export function twToDivine(amount: number, tag: string): number | undefined {
   if (!ref) return undefined;
   const price = usePoeninja().findPriceByQuery({ ns: "ITEM", name: ref });
   return price ? amount * price.primaryValue : undefined;
+}
+
+let chaosRate: { at: number; div?: number } = { at: 0 };
+
+/** 神聖石數量換算成當下的混沌石，例「≈ 93 C」；沒資料回傳空字串。
+ *  匯率每 60 秒才重查一次（poe.ninja 資料本來就是定時更新，不必每列都搜尋） */
+export function twDivToChaos(amount: number): string {
+  if (Date.now() - chaosRate.at > 60_000) {
+    chaosRate = { at: Date.now(), div: twToDivine(1, "chaos") };
+  }
+  const per = chaosRate.div;
+  if (!per || !(amount > 0)) return "";
+  const c = amount / per;
+  return `≈ ${c >= 10 ? Math.round(c) : c.toFixed(1)} C`;
 }
 
 /** 聯盟名稱補中文說明（官方代號不能改，只在後面加註） */
