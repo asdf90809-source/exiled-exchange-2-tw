@@ -19,12 +19,15 @@ on:
   push:
     branches: [main]
     paths: ["ea/**", ".github/workflows/release-ea.yml"]
+  # PR 只試打包＋測試，不發布
+  pull_request:
+    paths: ["ea/**", ".github/workflows/release-ea.yml"]
 
 permissions:
   contents: write
 
 concurrency:
-  group: release-ea
+  group: release-ea-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
   cancel-in-progress: false
 
 env:
@@ -42,7 +45,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           INPUT_REF: ${{ inputs.upstream_ref }}
-          FORCE: ${{ github.event_name == 'push' || inputs.force == true }}
+          FORCE: ${{ github.event_name == 'push' || github.event_name == 'pull_request' || inputs.force == true }}
         run: |
           set -euo pipefail
           # 1. 流亡鑑價目標版本
@@ -104,6 +107,10 @@ jobs:
         run: |
           set -euo pipefail
           npm run build
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            cd main && npx electron-builder build --win -p never && ls dist
+            exit 0
+          fi
           ver=$(node -p "require('./main/package.json').version")
           # 先建好發布頁：安裝版與免安裝版同時上傳時才不會各自建立而撞在一起（latest.yml 會漏傳）
           if ! gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$ver" --jq .id > /dev/null 2>&1; then
@@ -115,6 +122,7 @@ jobs:
           echo "已上傳：$assets"
           case ",$assets," in *,latest.yml,*) ;; *) echo "::error::缺少 latest.yml，自動更新會失效"; exit 1;; esac
       - name: 把品質摘要寫進發布說明
+        if: github.event_name != 'pull_request'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
