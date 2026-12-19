@@ -1,0 +1,157 @@
+[
+  {
+    "why": "① 查價結果顯示延遲 0.9 秒 → 0.25 秒（只影響畫面，不增加查詢次數）",
+    "edits": [
+      {
+        "file": "poe2/src/web/price-check/trade/TradeListing.vue",
+        "find": "artificialSlowdown(900)",
+        "replace": "artificialSlowdown(250)"
+      },
+      {
+        "file": "poe2/src/web/price-check/trade/TradeBulk.vue",
+        "find": "artificialSlowdown(900)",
+        "replace": "artificialSlowdown(250)"
+      },
+      {
+        "file": "poe2/src/web/price-check/trends/PriceTrend.vue",
+        "find": "artificialSlowdown(800)",
+        "replace": "artificialSlowdown(250)"
+      }
+    ]
+  },
+  {
+    "why": "② 設定 › 查價 加「預設勾選所有詞綴」開關（原程式已有此設定但沒有開關）",
+    "edits": [
+      {
+        "file": "renderer/src/web/settings/tabs/PriceCheck.vue",
+        "find": "          class=\"input sm num latency-input\" data-setting=\"api-latency\">\n      </div>\n    </div>\n  </section>",
+        "replace": "          class=\"input sm num latency-input\" data-setting=\"api-latency\">\n      </div>\n    </div>\n    <!-- 流亡鑑價個人版:預設勾選所有詞綴 -->\n    <div class=\"chk-row\">\n      <label class=\"chk\">\n        <input v-model=\"pc.defaultAllSelected\" type=\"checkbox\" data-setting=\"ea-default-all-selected\">\n        <span>{{ t('ppz.ea.default_all_selected') }}</span>\n      </label>\n    </div>\n  </section>"
+      }
+    ]
+  },
+  {
+    "why": "③ 詞綴卡、偽屬性卡標題列加「全選／全不選」",
+    "edits": [
+      {
+        "file": "renderer/src/web/price-panel/ModCard.vue",
+        "find": "    <div v-else class=\"mod-card-h\">\n      <span data-part=\"card-title\">{{ title }}</span>\n      <span class=\"grow\" />",
+        "replace": "    <div v-else class=\"mod-card-h\">\n      <span data-part=\"card-title\">{{ title }}</span>\n      <span class=\"grow\" />\n      <slot name=\"actions\" />"
+      },
+      {
+        "file": "poe2/src/web/price-check/filters/FiltersBlock.vue",
+        "find": "              cards.mods.rows.length,\n            ])\n          \"\n        >",
+        "replace": "              cards.mods.rows.length,\n            ])\n          \"\n        >\n          <template v-if=\"cards.mods.rows.length > 1\" #actions>\n            <button type=\"button\" :class=\"$style.footBtn\" @click=\"eaSelectAll(cards.mods.rows, true)\">{{ t('ppz.ea.select_all') }}</button>\n            <button type=\"button\" :class=\"$style.footBtn\" @click=\"eaSelectAll(cards.mods.rows, false)\">{{ t('ppz.ea.select_none') }}</button>\n          </template>"
+      },
+      {
+        "file": "poe2/src/web/price-check/filters/FiltersBlock.vue",
+        "find": "              cards.pseudo.rows.length,\n            ])\n          \"\n        >",
+        "replace": "              cards.pseudo.rows.length,\n            ])\n          \"\n        >\n          <template v-if=\"cards.pseudo.rows.length > 1\" #actions>\n            <button type=\"button\" :class=\"$style.footBtn\" @click=\"eaSelectAll(cards.pseudo.rows, true)\">{{ t('ppz.ea.select_all') }}</button>\n            <button type=\"button\" :class=\"$style.footBtn\" @click=\"eaSelectAll(cards.pseudo.rows, false)\">{{ t('ppz.ea.select_none') }}</button>\n          </template>"
+      },
+      {
+        "file": "poe2/src/web/price-check/filters/FiltersBlock.vue",
+        "find": "      cards,\n",
+        "replace": "      cards,\n      // 流亡鑑價個人版:全選／全不選(只動這張卡片目前列出的列)\n      eaSelectAll(rows: StatFilter[], on: boolean) {\n        for (const row of rows) row.disabled = !on;\n      },\n"
+      }
+    ]
+  },
+  {
+    "why": "④ 神聖石標價後加「≈ N C」（只讀已快取的 poe.ninja 匯率）",
+    "edits": [
+      {
+        "file": "poe2/src/web/background/Prices.ts",
+        "find": "    queuePricesFetch: () => source?.queuePricesFetch(),\n",
+        "replace": "    queuePricesFetch: () => source?.queuePricesFetch(),\n    // 流亡鑑價個人版:1 divine = 幾 chaos(神聖石標價 ≈ N C)\n    divineChaos: () => rates().divineRate,\n"
+      },
+      {
+        "file": "poe2/src/web/price-check/trade/TradeItem.vue",
+        "find": "}}</span\n      >\n      <span\n        v-if=\"result.listedTimes > 2\"",
+        "replace": "}}{{ eaChaos(result) }}</span\n      >\n      <span\n        v-if=\"result.listedTimes > 2\""
+      },
+      {
+        "file": "poe2/src/web/price-check/trade/TradeItem.vue",
+        "find": "}}</span\n    >\n    <span v-if=\"result.listedTimes > 2\" class=\"listing-badge\"",
+        "replace": "}}{{ eaChaos(result) }}</span\n    >\n    <span v-if=\"result.listedTimes > 2\" class=\"listing-badge\""
+      },
+      {
+        "file": "poe2/src/web/price-check/trade/TradeItem.vue",
+        "find": "  setup(props) {\n",
+        "replace": "  setup(props) {\n    // 流亡鑑價個人版:神聖石標價 ≈ N C\n    const eaDivChaos = usePoeninja().divineChaos;\n    const eaChaos = (r: PricingResult): string => {\n      const rate = eaDivChaos();\n      return r.priceCurrency === \"divine\" && rate && rate > 0 && r.priceAmount > 0\n        ? ` (≈ ${Math.round(r.priceAmount * rate).toLocaleString()} C)`\n        : \"\";\n    };\n"
+      },
+      {
+        "file": "poe2/src/web/price-check/trade/TradeItem.vue",
+        "find": "    return {\n",
+        "replace": "    return {\n      eaChaos,\n"
+      },
+      {
+        "file": "poe2/src/web/price-check/trade/TradeItem.vue",
+        "find": "import { PricingResult } from \"./pathofexile-trade\";\n",
+        "replace": "import { PricingResult } from \"./pathofexile-trade\";\nimport { usePoeninja } from \"@/web/background/Prices\";\n"
+      }
+    ]
+  },
+  {
+    "why": "⑤ 查價歷史：記錄最低掛單＋設定 › 工具 › 查價歷史",
+    "edits": [
+      {
+        "file": "poe2/src/web/price-check/trade/TradeListing.vue",
+        "find": "    const { layout, setLayout } = useListingLayout(\"item\");\n",
+        "replace": "    const { layout, setLayout } = useListingLayout(\"item\");\n\n    // 流亡鑑價個人版:查價歷史(結果顯示時記錄最低掛單,不另發請求)\n    watch(\n      () => (slowdown.isReady.value ? groupedResults.value[0] : undefined),\n      (first) => {\n        if (!first || !searchResult.value) return;\n        eaRecord({\n          name: props.item.info.name,\n          icon: props.item.info.icon,\n          price: `${first.priceAmount} ${first.priceCurrency}`,\n          total: searchResult.value.total,\n          league: props.filters.trade.league,\n        });\n      },\n    );\n"
+      },
+      {
+        "file": "poe2/src/web/price-check/trade/TradeListing.vue",
+        "find": "import { artificialSlowdown } from \"./artificial-slowdown\";\n",
+        "replace": "import { artificialSlowdown } from \"./artificial-slowdown\";\nimport { eaRecord } from \"@/web/ea/history\";\n"
+      },
+      {
+        "file": "ipc/types.ts",
+        "find": "| 'track' | 'filter' |",
+        "replace": "| 'track' | 'ea-history' | 'filter' |"
+      },
+      {
+        "file": "renderer/src/web/settings/settings-tabs.ts",
+        "find": "  // 2026-12-15 過濾器同步",
+        "replace": "  // 流亡鑑價個人版:查價歷史(只記錄 PoE2)\n  { id: 'ea-history', key: 'ppz.tab_ea_history', lead: 'ppz.tab_lead.ea_history', group: 'tools', poe2Only: true, fallback: 'price-check', icon: 'M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5 M12 7v5l3 3' },\n  // 2026-12-15 過濾器同步"
+      },
+      {
+        "file": "renderer/src/web/settings/SettingsWindow.vue",
+        "find": "import PriceTrackTab from './tabs/PriceTrack.vue'\n",
+        "replace": "import PriceTrackTab from './tabs/PriceTrack.vue'\nimport EaHistoryTab from './tabs/EaHistory.vue'\n"
+      },
+      {
+        "file": "renderer/src/web/settings/SettingsWindow.vue",
+        "find": "      track: PriceTrackTab,\n",
+        "replace": "      track: PriceTrackTab,\n      'ea-history': EaHistoryTab,\n"
+      },
+      {
+        "file": "renderer/test/settings-ia.test.ts",
+        "find": "toEqual(['regex', 'dust', 'boss', 'atlas', 'track', 'filter', 'log', 'about'])",
+        "replace": "toEqual(['regex', 'dust', 'boss', 'atlas', 'track', 'ea-history', 'filter', 'log', 'about'])"
+      },
+      {
+        "file": "main/src/preview-server.ts",
+        "find": "'track','filter',",
+        "replace": "'track','ea-history','filter',"
+      }
+    ]
+  },
+  {
+    "why": "「前往 Releases」連結改指向個人版發布頁",
+    "edits": [
+      {
+        "file": "main/src/updater-core.ts",
+        "find": "'https://github.com/Hsiung-Shao/exile-appraiser/releases'",
+        "replace": "'https://github.com/asdf90809-source/exiled-exchange-2-tw/releases'"
+      },
+      {
+        "file": "main/src/main.ts",
+        "find": "'https://github.com/Hsiung-Shao/exile-appraiser/releases'",
+        "replace": "'https://github.com/asdf90809-source/exiled-exchange-2-tw/releases'"
+      },
+      {
+        "file": "renderer/src/web/settings/tabs/Startup.vue",
+        "find": "'https://github.com/Hsiung-Shao/exile-appraiser/releases'",
+        "replace": "'https://github.com/asdf90809-source/exiled-exchange-2-tw/releases'"
+      }
+    ]
+  }
+]
