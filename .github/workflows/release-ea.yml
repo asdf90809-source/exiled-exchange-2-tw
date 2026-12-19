@@ -96,8 +96,12 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: 型別檢查與測試（補丁弄壞原功能就不發布）
         working-directory: src
+        shell: bash
         run: |
           npm run typecheck
+          # 雲端 Windows 機器比作者電腦慢，冷啟動載入模組會超過預設 5 秒逾時（例：main filter-sync 接線守門 5.6 秒）；
+          # 只在這台打包機把逾時放寬到 60 秒，測試內容一條都不跳過
+          node -e "const fs=require('fs');for(const w of require('./package.json').workspaces){const f=w+'/package.json';const p=JSON.parse(fs.readFileSync(f,'utf8'));if(p.scripts&&p.scripts.test){p.scripts.test=p.scripts.test.replace(/vitest run/g,'vitest run --testTimeout=60000');fs.writeFileSync(f,JSON.stringify(p,null,2))}}"
           npm test
       - name: 打包並發布
         working-directory: src
