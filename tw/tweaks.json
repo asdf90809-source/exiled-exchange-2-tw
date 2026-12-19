@@ -285,12 +285,27 @@
     ]
   },
   {
-    "why": "修正換界石：新版遊戲在屬性區第一行多了「怪物等級」，導致階級與怪群大小等屬性讀不到、地圖無法查價",
+    "why": "修正換界石：繁中版「怪物等級」冒號是半形，上游新判斷對不上，導致階級與怪群大小等屬性讀不到、地圖無法查價",
     "edits": [
       {
         "file": "renderer/src/parser/Parser.ts",
-        "find": "if (section[0].startsWith(_$.WAYSTONE_REVIVES) && item.info.map?.tier) {",
-        "replace": "if (\n    section.some((line) => line.startsWith(_$.WAYSTONE_REVIVES)) &&\n    item.info.map?.tier\n  ) {"
+        "find": "if (section[0].startsWith(_$.WAYSTONE_MONSTER_LEVEL) && item.info.map?.tier) {",
+        "replace": "if (\n    section.some(\n      (line) =>\n        line.startsWith(_$.WAYSTONE_MONSTER_LEVEL) ||\n        line.startsWith(_$.WAYSTONE_REVIVES),\n    ) &&\n    item.info.map?.tier\n  ) {"
+      }
+    ]
+  },
+  {
+    "why": "功能：詞綴一鍵全選／全不選（只動目前列表上看得到的詞綴）",
+    "edits": [
+      {
+        "file": "renderer/src/web/price-check/filters/FiltersBlock.vue",
+        "find": "          <i class=\"fas fa-chevron-up pl-1 text-xs text-gray-600\"></i>\n        </button>",
+        "replace": "          <i class=\"fas fa-chevron-up pl-1 text-xs text-gray-600\"></i>\n        </button>\n        <button\n          v-if=\"twVisible.length\"\n          @click=\"twToggleAll\"\n          class=\"rounded-b bg-gray-700 px-2 py-1 leading-none text-gray-400\"\n        >\n          <i\n            class=\"far pr-1 text-xs\"\n            :class=\"twAllOn ? 'fa-square' : 'fa-check-square'\"\n          ></i>\n          {{ twAllOn ? t(\"tw.unselect_all\") : t(\"tw.select_all\") }}\n        </button>"
+      },
+      {
+        "file": "renderer/src/web/price-check/filters/FiltersBlock.vue",
+        "find": "      showFilterSources,\n      totalSelectedMods:",
+        "replace": "      showFilterSources,\n      twVisible: computed(() =>\n        props.stats.filter((s) => !!s.hidden === showHidden.value),\n      ),\n      twAllOn: computed(() => {\n        const list = props.stats.filter((s) => !!s.hidden === showHidden.value);\n        return list.length > 0 && list.every((s) => !s.disabled);\n      }),\n      twToggleAll() {\n        const list = props.stats.filter((s) => !!s.hidden === showHidden.value);\n        const on = list.some((s) => s.disabled);\n        for (const s of list) s.disabled = !on;\n      },\n      totalSelectedMods:"
       }
     ]
   }
