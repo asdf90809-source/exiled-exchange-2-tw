@@ -1,0 +1,45 @@
+{
+  "_說明": "合併進 renderer/src/i18n/<語系>.json;已有的鍵會報錯不覆蓋。cmn-Hans 缺鍵會自動退回 cmn-Hant。",
+  "cmn-Hant": {
+    "ppz": {
+      "tab_ea_history": "查價歷史",
+      "tab_lead": { "ea_history": "最近 50 次查價的最低掛單,只存在這台電腦" },
+      "ea": {
+        "default_all_selected": "預設勾選所有詞綴",
+        "select_all": "全選",
+        "select_none": "全不選",
+        "history": {
+          "section": "最近查價",
+          "lead": "PoE2 查價結果出現時自動記錄;不會重查,也不會增加交易站查詢次數。",
+          "empty": "還沒有記錄,查一次價就會出現。",
+          "time": "時間",
+          "item": "物品",
+          "lowest": "最低掛單",
+          "total": "筆數",
+          "clear": "清除全部"
+        }
+      }
+    }
+  },
+  "en": {
+    "ppz": {
+      "tab_ea_history": "Price history",
+      "tab_lead": { "ea_history": "Lowest listing of your last 50 price checks, stored on this PC only" },
+      "ea": {
+        "default_all_selected": "Select all modifiers by default",
+        "select_all": "All",
+        "select_none": "None",
+        "history": {
+          "section": "Recent checks",
+          "lead": "Recorded automatically when PoE2 results appear; never re-queries the trade site.",
+          "empty": "No records yet. Check an item to start.",
+          "time": "Time",
+          "item": "Item",
+          "lowest": "Lowest",
+          "total": "Listings",
+          "clear": "Clear all"
+        }
+      }
+    }
+  }
+}
