@@ -32,3 +32,10 @@ html[lang="cmn-Hant"] .font-exo2 {
   border-radius: 0.25rem;
   padding: 0 0.25rem;
 }
+
+/* 神聖石換算混沌石：灰色小字，不搶價格本身的視線 */
+.tw-conv {
+  margin-left: 0.35rem;
+  font-size: 0.85em;
+  color: #9ca3af;
+}

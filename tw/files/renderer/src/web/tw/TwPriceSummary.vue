@@ -17,6 +17,7 @@
         {{ cell.value }}
         <span class="text-sm font-normal">{{ $twCur(cell.currency) }}</span>
       </div>
+      <div v-if="cell.chaos" class="text-xs text-gray-400">{{ cell.chaos }}</div>
     </div>
   </div>
 </template>
@@ -25,7 +26,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { displayRounding, usePoeninja } from "@/web/background/Prices";
-import { twToDivine } from "./currency";
+import { twDivToChaos, twToDivine } from "./currency";
 
 type Listing =
   | { priceAmount: number; priceCurrency: string; isMine?: boolean }
@@ -61,6 +62,8 @@ const summary = computed(() => {
       hint,
       value: displayRounding(cv.min, true),
       currency: cv.currency,
+      // 換算成當下混沌石；本身已是混沌石時不重複顯示
+      chaos: cv.currency === "chaos" ? "" : twDivToChaos(div),
     };
   };
   return [
