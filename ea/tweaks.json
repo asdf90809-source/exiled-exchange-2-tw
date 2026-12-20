@@ -55,6 +55,21 @@
     ]
   },
   {
+    "why": "⑥ 換界石（地圖）屬性預設全部勾選",
+    "edits": [
+      {
+        "file": "poe2/src/web/price-check/filters/create-stat-filters.ts",
+        "find": "        filter.disabled = true;\n        filter.hidden = \"filters.hide_for_map\";\n      }\n    }\n",
+        "replace": "        filter.disabled = true;\n        filter.hidden = \"filters.hide_for_map\";\n      } else if (filter.tag === FilterTag.Property) {\n        // 流亡鑑價個人版:換界石屬性(怪物群大小、掉落機率…)預設勾選\n        filter.disabled = false;\n      }\n    }\n"
+      },
+      {
+        "file": "poe2/test/golden-query/en-waystone-rare-01.intl.json",
+        "find": "            \"map_tier\": {\n              \"min\": 14,\n              \"max\": 14\n            }\n          }\n        },",
+        "replace": "            \"map_tier\": {\n              \"min\": 14,\n              \"max\": 14\n            },\n            \"map_revives\": {\n              \"min\": 2\n            },\n            \"map_packsize\": {\n              \"min\": 34\n            },\n            \"map_rare_monsters\": {\n              \"min\": 28\n            },\n            \"map_bonus\": {\n              \"min\": 75\n            }\n          }\n        },"
+      }
+    ]
+  },
+  {
     "why": "④ 神聖石標價後加「≈ N C」（只讀已快取的 poe.ninja 匯率）",
     "edits": [
       {
