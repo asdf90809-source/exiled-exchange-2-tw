@@ -125,6 +125,14 @@ jobs:
           assets=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$ver" --jq '[.assets[].name]|join(",")')
           echo "已上傳：$assets"
           case ",$assets," in *,latest.yml,*) ;; *) echo "::error::缺少 latest.yml，自動更新會失效"; exit 1;; esac
+      - name: PR 試打包的安裝檔（可在 Actions 頁下載，保留 7 天）
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ExileAppraiser-Setup
+          path: src/main/dist/ExileAppraiser-Setup-*.exe
+          retention-days: 7
+          compression-level: 0
       - name: 把品質摘要寫進發布說明
         if: github.event_name != 'pull_request'
         shell: bash
